@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Géneros{% endblock %}
+
+{% block content %}
+
+  <h2>Géneros</h2>
+
+  <a class="btn btn-primary mb-3" href="{% url 'genres.add_genre' %}">Añadir género</a>
+
+  {% if genres %}
+
+    <table class="table table-striped">
+
+      <thead>
+
+        <tr>
+
+          <th>Nombre</th>
+
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% for genre in genres %}
+
+        <tr>
+
+          <td>{{ genre.name }}</td>
+
+          <td>
+
+            <a href="{% url 'genres.edit_genre' genre_id=genre.id %}" class="btn btn-sm" style="background-color: #000000; color: white; border-color: #000000;">Editar</a>
+
+            <form action="{% url 'genres.delete_genre' genre_id=genre.id %}" method="post" class="d-inline">{% csrf_token %}
+
+              <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar este género?');">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+
+    <p>No hay géneros registrados.</p>
+  {% endif %}
+{% endblock %}

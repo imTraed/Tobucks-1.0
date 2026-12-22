@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inicio - Tobucks{% endblock %}
+
+{% block content %}
+
+  <div class="jumbotron">
+
+    <h1 class="display-4">Bienvenido a Tobucks</h1>
+
+    <p class="lead">Un sistema de recomendación de películas basado en tus géneros favoritos.</p>
+
+    {% if not user.is_authenticated %}
+
+      <hr class="my-4">
+
+      <p>Para comenzar a recibir recomendaciones personalizadas, por favor inicia sesión o crea una cuenta.</p>
+
+      <a class="btn btn-primary btn-lg" href="{% url 'users.login' %}" role="button">Iniciar sesión</a>
+
+      <a class="btn btn-lg" href="{% url 'users.register' %}" role="button" style="background-color: #000000; color: white; border-color: #000000;">Registrarse</a>
+
+    {% else %}
+
+      <hr class="my-4">
+
+      <p>Consulta tus recomendaciones actuales o actualiza tus preferencias para obtener mejores sugerencias.</p>
+
+      <a class="btn btn-primary btn-lg" href="{% url 'recommendations.recommendations' %}" role="button">Ver recomendaciones</a>
+
+      <a class="btn btn-lg" href="{% url 'users.preferences' %}" role="button" style="background-color: #000000; color: white; border-color: #000000;">Actualizar preferencias</a>
+    {% endif %}
+  </div>
+{% endblock %}

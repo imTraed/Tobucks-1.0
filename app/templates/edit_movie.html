@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Editar Película{% endblock %}
+
+{% block content %}
+
+  <h2>Editar película</h2>
+
+  <form method="post" id="movie-form" data-metadata-url="{% url 'movies.metadata' %}">{% csrf_token %}
+
+    <div class="mb-3">
+
+      <label for="title" class="form-label">Título</label>
+
+      <input type="text" class="form-control" id="title" name="title" value="{{ movie.title }}" maxlength="100" required>
+    <small class="form-text">Escribe el nombre y espera un momento. Puedes modificar todos los datos.</small>
+      <div id="metadata-status" class="form-text" role="status" aria-live="polite"></div>
+      <button type="button" id="metadata-retry" class="btn btn-sm btn-outline-dark mt-2">Volver a buscar</button>
+    </div>
+
+    <input type="hidden" name="poster" id="poster-input" value="{{ movie.poster|default:'' }}">
+
+    <div class="mb-3">
+
+      <label class="form-label">Portada</label>
+
+      <div style="margin-bottom:8px">
+
+        {% if movie.poster %}
+
+          <img id="current-poster" src="{{ movie.poster_url }}" alt="Portada" style="width:120px; height:160px; object-fit:cover; border-radius:4px;" />
+        {% else %}
+
+          <div id="current-poster" style="width:120px; height:160px; background:#f0f0f0; display:inline-block; border-radius:4px;"></div>
+        {% endif %}
+
+        <button type="button" id="remove-poster" class="btn btn-sm btn-danger" style="margin-left:8px;">Eliminar portada</button>
+      </div>
+
+      <div id="dropzone" style="border:2px dashed #ccc; padding:12px; text-align:center; cursor:pointer; max-width:360px">
+
+        Arrastra la imagen aquí o haz clic para seleccionar para actualizar
+
+        <div id="preview" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+
+
+    <div class="mb-3">
+
+      <label for="description" class="form-label">Descripción</label>
+
+      <textarea class="form-control" id="description" name="description" rows="3">{{ movie.description|default:'' }}</textarea>
+    </div>
+
+    <div class="mb-3">
+
+      <label class="form-label">Géneros</label>
+      <div id="genre-options">
+
+      {% for genre in genres %}
+
+        <div class="form-check">
+
+          <input class="form-check-input" type="checkbox" name="genres" id="genre{{ genre.id }}" value="{{ genre.id }}"
+            {% if genre in movie.genres.all %}checked{% endif %}>
+
+          <label class="form-check-label" for="genre{{ genre.id }}">{{ genre.name }}</label>
+        </div>
+      {% endfor %}
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="trailer_url" class="form-label">Enlace del tráiler</label>
+      <input type="url" class="form-control" id="trailer_url" name="trailer_url" maxlength="200" value="{{ movie.trailer_url|default:'' }}" placeholder="https://www.youtube.com/watch?v=...">
+      <a id="trailer-preview" class="small" href="#" target="_blank" rel="noopener noreferrer" hidden>Abrir tráiler</a>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Actualizar</button>
+
+    <a href="{% url 'movies.list_movies' %}" class="btn btn-sm" style="background-color: #000000; color: white; border-color: #000000;">Cancelar</a>
+  </form>
+
+  <script>
+    // IIFE (Immediately Invoked Function Expression) para encapsular variables locales
+    (function(){
+      // Obtener referencia al elemento dropzone (área para soltar archivos)
+      const drop = document.getElementById('dropzone');
+      // Obtener referencia al elemento preview (mostrar vista previa de nueva imagen)
+      const preview = document.getElementById('preview');
+      // Obtener referencia al input oculto que almacenará la ruta de la imagen
+      const posterInput = document.getElementById('poster-input');
+      // Obtener referencia al botón de eliminar portada
+      const removeBtn = document.getElementById('remove-poster');
+      // Obtener referencia al elemento que muestra la portada actual
+      const current = document.getElementById('current-poster');
+
+      // Función para subir el archivo al servidor
+      function uploadFile(file){
+        // Crear un objeto FormData para enviar el archivo multipart
+        // FormData es necesario para enviar archivos al servidor
+        const fd = new FormData();
+        // Agregar el archivo al FormData bajo la clave 'file'
+        fd.append('file', file);
+        // Realizar solicitud POST al endpoint de carga de portada
+        fetch('{% url 'movies.upload_poster' %}', {
+          // Especificar que es una solicitud POST
+          method: 'POST',
+          headers: {'X-CSRFToken': '{{ csrf_token }}'},
+          // Enviar el FormData como cuerpo de la solicitud
+          body: fd
+        })
+        // Convertir la respuesta a JSON
+        .then(r=>r.json())
+        // Procesar la respuesta JSON
+        .then(data=>{
+          // Comprobar si la carga fue exitosa
+          if(data.filename){
+            // Establecer el valor del input oculto con la ruta de la nueva imagen
+            posterInput.value = data.filename;
+            posterInput.dispatchEvent(new Event('input', {bubbles: true}));
+            // Mostrar una vista previa de la nueva imagen cargada
+            preview.innerHTML = `<img src="/static/${data.filename}" style="max-width:120px; max-height:160px; object-fit:cover; border-radius:4px;" />`;
+            // Actualizar la imagen actual mostrada en la página
+            if(current) { current.src = `/static/${data.filename}`; current.hidden = false; }
+          } else {
+            // Si no hay filename, mostrar un mensaje de error
+            alert('Error subiendo la imagen');
+          }
+        })
+        // Capturar cualquier error de red
+        .catch(()=>alert('Error subiendo la imagen'));
+      }
+
+      // Agregar manejador de evento click al dropzone
+      drop.addEventListener('click', ()=>{
+        // Crear un elemento input tipo file dinámicamente
+        const inp=document.createElement('input');
+        // Establecer el tipo como archivo
+        inp.type='file';
+        // Aceptar solo archivos de imagen
+        inp.accept='image/*';
+        // Manejar el evento cuando se selecciona un archivo
+        inp.onchange=()=>{
+          // Comprobar si se seleccionó al menos un archivo
+          if(inp.files.length) {
+            // Llamar a uploadFile con el primer archivo seleccionado
+            uploadFile(inp.files[0]);
+          }
+        };
+        // Simular un clic en el input para abrir el diálogo de selección
+        inp.click();
+      });
+
+      // Agregar manejador para cuando se arrastra algo sobre el dropzone
+      drop.addEventListener('dragover', (e)=>{
+        // Prevenir el comportamiento por defecto del navegador
+        e.preventDefault();
+        // Cambiar el color del borde para indicar que se puede soltar
+        drop.style.borderColor='#666';
+      });
+
+      // Agregar manejador para cuando se arrastra fuera del dropzone
+      drop.addEventListener('dragleave', (e)=>{
+        // Restaurar el color del borde al color original
+        drop.style.borderColor='#ccc';
+      });
+
+      // Agregar manejador para cuando se suelta un archivo
+      drop.addEventListener('drop', (e)=>{
+        // Prevenir el comportamiento por defecto del navegador
+        e.preventDefault();
+        // Restaurar el color del borde
+        drop.style.borderColor='#ccc';
+        // Obtener el primer archivo del evento de arrastre
+        const f=e.dataTransfer.files && e.dataTransfer.files[0];
+        // Comprobar si se soltó un archivo
+        if(f) {
+          // Llamar a uploadFile con el archivo soltado
+          uploadFile(f);
+        }
+      });
+
+      // Agregar manejador de evento click al botón de eliminar portada
+      removeBtn.addEventListener('click', ()=>{
+        // Limpiar el valor del input oculto (elimina la referencia al archivo)
+        posterInput.value = '';
+        posterInput.dispatchEvent(new Event('input', {bubbles: true}));
+        // Si el elemento actual es una imagen, eliminar el atributo src
+        if(current && current.tagName === 'IMG') {
+          current.removeAttribute('src');
+        }
+        // Limpiar el contenedor de vista previa
+        preview.innerHTML = '';
+      });
+    })();
+  </script>
+  <script src="{% static 'js/movie_form.js' %}" defer></script>
+{% endblock %}

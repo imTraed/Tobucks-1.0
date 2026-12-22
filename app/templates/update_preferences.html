@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Preferencias de Género{% endblock %}
+
+{% block content %}
+
+  <h2>Actualizar preferencias de género</h2>
+
+  <form method="post">{% csrf_token %}
+
+    <div class="mb-3">
+
+      {% for genre in genres %}
+
+        <div class="form-check">
+
+          <input class="form-check-input" type="checkbox" id="genre{{ genre.id }}" name="genres" value="{{ genre.id }}"
+          {% if genre.id in selected_ids %}checked{% endif %}>
+
+          <label class="form-check-label" for="genre{{ genre.id }}">{{ genre.name }}</label>
+        </div>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+
+    <a href="{% url 'index' %}" class="btn btn-sm" style="background-color: #000000; color: white; border-color: #000000;">Cancelar</a>
+  </form>
+{% endblock %}

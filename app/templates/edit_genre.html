@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Editar Género{% endblock %}
+
+{% block content %}
+
+  <h2>Editar género</h2>
+
+  <form method="post">{% csrf_token %}
+
+    <div class="mb-3">
+
+      <label for="name" class="form-label">Nombre del género</label>
+
+      <input type="text" class="form-control" id="name" name="name" value="{{ genre.name }}" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Actualizar</button>
+
+    <a href="{% url 'genres.list_genres' %}" class="btn btn-sm" style="background-color: #000000; color: white; border-color: #000000;">Cancelar</a>
+  </form>
+{% endblock %}

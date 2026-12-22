@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Recomendaciones{% endblock %}
+
+{% block content %}
+
+  <h2>Recomendaciones de Películas</h2>
+
+  {% if movies %}
+
+    <ul class="list-group mb-4">
+
+      {% for movie in movies %}
+
+      <li class="list-group-item">
+
+        <div style="display:flex; align-items:center; gap:12px">
+
+          {% if movie.poster %}
+
+            <img src="{{ movie.poster_url }}" alt="Portada" style="width:56px; height:80px; object-fit:cover; border-radius:4px;" />
+          {% endif %}
+
+          <div>
+
+            <strong>{{ movie.title }}</strong><form action="{% url 'movies.trailer' movie_id=movie.id %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-dark ms-2">Ver tráiler</button></form>
+
+            <br>
+
+            <small>
+
+              Géneros:
+              {% for genre in movie.genres.all %}
+
+                {{ genre.name }}
+
+                {% if not forloop.last %}, {% endif %}
+              {% endfor %}
+            </small>
+
+            {% if movie.description %}
+              <br>
+              <small style="display:block; margin-top:8px; color:#666;">{{ movie.description }}</small>
+            {% endif %}
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+
+    <p>No se encontraron recomendaciones. Asegúrate de haber seleccionado tus preferencias.</p>
+  {% endif %}
+
+  <h3>Visualización del grafo</h3>
+
+  <div id="graph" style="width:100%; height:500px;"></div>
+{% endblock %}
+
+{% block scripts %}
+
+  {{ block.super }}
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+
+  <script src="{% static 'js/graph.js' %}"></script>
+
+{% endblock %}

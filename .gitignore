@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+instance/
+staticfiles/
+*.bak_*
+
+# Pruebas
+.pytest_cache/
+.coverage
+
+# Volcado de la base: contiene usuarios, contraseñas cifradas y sesiones
+*.sql
+
+# Bases de datos locales (bus_station.db, etc.)
+*.db
+*.sqlite3

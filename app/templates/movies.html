@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Películas{% endblock %}
+
+{% block content %}
+
+  <h2>Películas</h2>
+
+  <a class="btn btn-primary mb-3" href="{% url 'movies.add_movie' %}">Añadir película</a>
+
+  {% if movies %}
+
+    <table class="table table-striped">
+
+      <thead>
+
+        <tr>
+
+          <th>Portada</th>
+
+          <th>Título</th>
+
+          <th>Géneros</th>
+
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% for movie in movies %}
+
+        <tr>
+
+          <td>
+
+            {% if movie.poster %}
+
+              <img src="{{ movie.poster_url }}" alt="Portada" style="width:48px; height:64px; object-fit:cover; border-radius:4px;" />
+            {% else %}
+
+              <div style="width:48px; height:64px; background:#f0f0f0; border-radius:4px;"></div>
+            {% endif %}
+          </td>
+
+          <td>{{ movie.title }}<form action="{% url 'movies.trailer' movie_id=movie.id %}" method="post" class="d-inline">{% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-dark ms-2">Ver tráiler</button></form></td>
+
+          <td>
+
+            {% for genre in movie.genres.all %}
+
+              {{ genre.name }}
+
+              {% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </td>
+
+          <td>
+
+            <a href="{% url 'movies.edit_movie' movie_id=movie.id %}" class="btn btn-sm" style="background-color: #000000; color: white; border-color: #000000;">Editar</a>
+
+            <form action="{% url 'movies.delete_movie' movie_id=movie.id %}" method="post" class="d-inline">{% csrf_token %}
+
+              <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar esta película?');">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+
+    <p>No hay películas registradas.</p>
+  {% endif %}
+{% endblock %}

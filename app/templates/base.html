@@ -1,0 +1,122 @@
+{% load static %}
+
+<!doctype html>
+
+<html lang="es">
+
+  <head>
+
+    <meta charset="utf-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Tobucks Recomendaciones{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block head %}{% endblock %}
+  </head>
+
+  <body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4" style="background-color: #000000;">
+
+      <div class="container-fluid">
+
+        <a class="navbar-brand" href="{% url 'index' %}">
+
+          <img src="{% static 'uploads/LOGOTOBUCKS.png' %}" alt="Tobucks Logo" style="height:50px; width:auto;">
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+            {% if user.is_authenticated %}
+
+            <li class="nav-item"><a class="nav-link" href="{% url 'movies.list_movies' %}">Películas</a></li>
+
+            <li class="nav-item"><a class="nav-link" href="{% url 'genres.list_genres' %}">Géneros</a></li>
+
+            <li class="nav-item"><a class="nav-link" href="{% url 'recommendations.recommendations' %}">Recomendaciones</a></li>
+
+            <li class="nav-item"><a class="nav-link" href="{% url 'users.preferences' %}">Preferencias</a></li>
+            {% endif %}
+          </ul>
+
+          <ul class="navbar-nav ms-auto">
+
+            {% if user.is_authenticated %}
+
+            <li class="nav-item user-menu-container">
+
+              <button id="userMenuBtn" class="user-menu-btn nav-link" type="button">{{ user.username }}</button>
+
+              <div id="userDropdown" class="user-dropdown-menu" role="menu" aria-hidden="true">
+
+                <form action="{% url 'users.logout' %}" method="post">{% csrf_token %}<button class="user-dropdown-item logout-item border-0 w-100 text-start" type="submit">Cerrar sesión</button></form>
+              </div>
+            </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+
+        {% if messages %}
+
+          <div class="alert alert-info" role="alert">
+
+            {% for message in messages %}
+              <div>{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block scripts %}
+
+      <script>
+        // Ejecutar cuando el DOM esté completamente cargado
+        document.addEventListener('DOMContentLoaded', function () {
+          // Obtener referencia al botón del menú de usuario
+          const btn = document.getElementById('userMenuBtn');
+          // Obtener referencia al menú desplegable
+          const menu = document.getElementById('userDropdown');
+          // Si no existen los elementos, salir de la función
+          if (!btn || !menu) return;
+          // Agregar evento click al botón del menú de usuario
+          btn.addEventListener('click', function (e) {
+            // Prevenir que el click se propague a elementos padres
+            e.stopPropagation();
+            // Alternar la clase 'show' para mostrar/ocultar el menú
+            menu.classList.toggle('show');
+          });
+          // Agregar evento click al documento para cerrar menú cuando se hace click fuera
+          document.addEventListener('click', function () {
+            // Remover la clase 'show' del menú
+            menu.classList.remove('show');
+          });
+          // Agregar evento click al menú mismo para evitar que se cierre al hacer click dentro
+          menu.addEventListener('click', function (e) {
+            // Prevenir que el click se propague a elementos padres
+            e.stopPropagation();
+          });
+        });
+      </script>
+    {% endblock %}
+  </body>
+</html>

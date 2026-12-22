@@ -1,0 +1,216 @@
+/* ===== ESTILOS PERSONALIZADOS DE TOBUCKS ===== */
+
+/* Estilos del cuerpo de la página */
+body {
+  /* Agregar espacio en la parte inferior para no sobreponerse con contenido */
+  padding-bottom: 50px;
+}
+
+/* ===== VARIABLES DE COLOR (PALETA PERSONALIZADA) ===== */
+/* Estos valores se pueden cambiar para ajustar todos los colores de la app */
+:root {
+  /* Color principal de los botones (amarillo) */
+  --primary: #FFD700;
+  /* Color del texto sobre elementos de color principal (negro para contraste) */
+  --primary-contrast: #000;
+  /* Color principal al pasar el ratón (hover) */
+  --primary-hover: #FFD700;
+}
+
+/* ===== ESTILOS DE BOTONES PRIMARIOS ===== */
+/* Sobrescribir los estilos por defecto de Bootstrap para botones primarios */
+
+/* Estilo base de botones primarios */
+.btn-primary {
+  /* Color de fondo usando variable CSS personalizada */
+  background-color: var(--primary) !important;
+  /* Color del borde usando variable CSS personalizada */
+  border-color: var(--primary) !important;
+  /* Color del texto usando variable CSS personalizada */
+  color: var(--primary-contrast) !important;
+}
+
+/* Estilos cuando se pasa el ratón o cuando el botón está enfocado */
+.btn-primary:hover,
+.btn-primary:focus {
+  /* Color de fondo al pasar ratón */
+  background-color: var(--primary-hover) !important;
+  /* Color del borde al pasar ratón */
+  border-color: var(--primary-hover) !important;
+  /* Color del texto al pasar ratón */
+  color: var(--primary-contrast) !important;
+}
+
+/* Estilos cuando el botón está activo o presionado */
+.btn-primary:active,
+.btn-primary.active,
+.show > .btn-primary.dropdown-toggle {
+  /* Color de fondo cuando está activo */
+  background-color: var(--primary-hover) !important;
+  /* Color del borde cuando está activo */
+  border-color: var(--primary-hover) !important;
+  /* Color del texto cuando está activo */
+  color: var(--primary-contrast) !important;
+}
+
+/* Estilos cuando el botón está deshabilitado */
+.btn-primary.disabled,
+.btn-primary:disabled {
+  /* Color de fondo deshabilitado */
+  background-color: var(--primary) !important;
+  /* Color del borde deshabilitado */
+  border-color: var(--primary) !important;
+  /* Color del texto deshabilitado */
+  color: var(--primary-contrast) !important;
+  /* Transparencia para indicar que está deshabilitado */
+  opacity: 0.65;
+}
+
+/* ===== ESTILOS DEL GRÁFICO DE NODOS ===== */
+/* Contenedor principal del gráfico de recomendaciones */
+#graph {
+  /* Borde gris claro alrededor del gráfico */
+  border: 2px solid #ddd;
+  /* Fondo blanco con ligera tonalidad gris */
+  background-color: #f9f9f9;
+  /* Esquinas redondeadas */
+  border-radius: 8px;
+  /* Sombra suave debajo del gráfico */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0);
+}
+
+/* Estilos para el SVG del gráfico (interactividad) */
+/* Cambiar cursor cuando se pasa sobre el gráfico */
+#graph svg {
+  /* Cursor en forma de mano abierta para indicar que se puede agarrar */
+  cursor: grab;
+}
+
+/* Cambiar cursor cuando se está arrastrando el gráfico */
+#graph svg:active {
+  /* Cursor en forma de mano cerrada para indicar que se está agarrando */
+  cursor: grabbing;
+}
+
+/* ===== ESTILOS DEL MENÚ DESPLEGABLE DE USUARIO ===== */
+
+/* Contenedor del botón de menú de usuario */
+.user-menu-container {
+  /* Posicionamiento relativo para que los hijos se posicionen relativamente a este */
+  position: relative;
+}
+
+/* Estilo del botón que muestra el nombre de usuario */
+.user-menu-btn {
+  /* Texto blanco */
+  color: #fff !important;
+  /* Sin subrayado */
+  text-decoration: none;
+  /* Espaciado interno del botón */
+  padding: 0.5rem 1rem !important;
+  /* Sin borde */
+  border: none;
+  /* Sin fondo de color */
+  background: none !important;
+  /* Tamaño de fuente normal */
+  font-size: 1rem;
+  /* Cursor en forma de mano para indicar que es clickeable */
+  cursor: pointer;
+  /* Transición suave de 0.2 segundos para cambios de propiedades */
+  transition: all 0.2s ease;
+  /* Texto en negrilla */
+  font-weight: 500;
+}
+
+/* Estilo del botón de usuario cuando se pasa el ratón */
+.user-menu-btn:hover {
+  /* Reducir opacidad para efecto visual de interacción */
+  opacity: 0.7;
+  /* Subrayar el texto */
+  text-decoration: underline;
+}
+
+/* Estilo del menú desplegable de usuario */
+.user-dropdown-menu {
+  /* Posicionamiento absoluto relativo al contenedor padre */
+  position: absolute;
+  /* Colocar debajo del botón */
+  top: 100%;
+  /* Alinear a la derecha */
+  right: 0;
+  /* Fondo blanco */
+  background: white;
+  /* Borde gris claro */
+  border: 1px solid #ddd;
+  /* Esquinas redondeadas */
+  border-radius: 8px;
+  /* Ancho mínimo del menú */
+  min-width: 200px;
+  /* Sombra para efecto de profundidad */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0);
+  /* Índice de capa (aparece sobre otros elementos) */
+  z-index: 1000;
+  /* Oculto por defecto */
+  display: none;
+  /* Espacio entre el botón y el menú */
+  margin-top: 8px;
+  /* Ocultar contenido que se salga del menú */
+  overflow: hidden;
+}
+
+/* Mostrar el menú cuando tiene la clase 'show' */
+.user-dropdown-menu.show {
+  /* Mostrar el menú */
+  display: block;
+}
+
+/* Estilo de los elementos del menú desplegable */
+.user-dropdown-item {
+  /* Mostrar como bloque para ocupar todo el ancho */
+  display: block;
+  /* Espaciado interno del elemento */
+  padding: 12px 16px;
+  /* Color del texto negro */
+  color: #000000;
+  /* Sin subrayado en los enlaces */
+  text-decoration: none;
+  /* Transición suave de 0.2 segundos */
+  transition: all 0.2s ease;
+  /* Sin borde */
+  border: none;
+  /* Sin fondo */
+  background: none;
+}
+
+/* Estilo del elemento del menú cuando se pasa el ratón */
+.user-dropdown-item:hover {
+  /* Fondo gris claro para indicar interacción */
+  background-color: #f5f5f5;
+}
+
+/* Estilo especial para el elemento "Cerrar sesión" */
+.user-dropdown-item.logout-item {
+  /* Color rojo para indicar acción peligrosa */
+  color: #dc3545;
+}
+
+/* Estilo del elemento "Cerrar sesión" cuando se pasa el ratón */
+.user-dropdown-item.logout-item:hover {
+  /* Fondo rojo muy claro */
+  background-color: #ffe6e6;
+}
+
+/* Estilo del divisor en el menú desplegable (línea separadora) */
+.user-dropdown-divider {
+  /* Sin margen */
+  margin: 0;
+  /* Sin borde */
+  border: none;
+  /* Línea gris clara en la parte superior */
+  border-top: 1px solid #eee;
+}
+/* Ajustes discretos: se conserva el diseño y la paleta original. */
+.table td, .table th { vertical-align: middle; }
+.btn, .form-control { border-radius: 6px; }
+.form-control:focus { border-color: #c9ad13; box-shadow: 0 0 0 .15rem #ffd70026; }
+h2 { margin-bottom: 1.25rem; }
